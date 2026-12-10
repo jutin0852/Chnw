@@ -87,7 +87,7 @@ The unit isn't printed on the chart. These numbers match inches.
 - [ ] Product list: current prices above are from captions; confirm sizes, stock, photos, and which older pieces are still sold
 - [ ] Delivery areas and costs (timing: 7–10 business days per Policies)
 - [ ] Contact details for invoices: address, phone, WhatsApp, email
-- [ ] Domain the store launches on (`chnw.ng` is not registered or has no DNS yet)
+- [x] Domain: `chnwng.com` (Namecheap, bought 2026-12-10). Instagram stays @chnw.ng.
 
 ## Visual direction (starting point)
 
