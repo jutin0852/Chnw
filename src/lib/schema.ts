@@ -295,7 +295,7 @@ export const orderItems = pgTable("order_items", {
 // Owner-issued invoices for custom garment work. Whole-naira amounts, edited
 // freely (even after sending) until voided; payments are recorded manually.
 export const documentCounters = pgTable("document_counters", {
-  kind: text("kind").primaryKey(), // invoice, receipt
+  kind: text("kind").primaryKey(), // invoice, receipt, order
   lastNumber: integer("last_number").notNull().default(0),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

@@ -7,7 +7,7 @@ import { createOrder } from "../../app/actions/createOrder";
 import BrandLogo from "./brand-logo";
 import { primaryProductAlt, primaryProductImage } from "./brand-assets";
 import { useCart } from "./cart-context";
-import { cloudinaryThumb } from "./catalog";
+import { cloudinaryThumb, sizeLabel } from "./catalog";
 import { formatStorePrice } from "./currency";
 import { multiplyNairaDecimal } from "@/lib/money";
 
@@ -118,7 +118,7 @@ export default function CheckoutForm({ initialCustomer }: { initialCustomer?: { 
                     <div>
                       <p className="text-lg font-medium leading-tight">{item.productName}</p>
                       {item.customizations?.color && <p className="mt-1 text-xs text-black/60">Colour {item.customizations.color}</p>}
-                      {item.size && <p className="mt-1 text-xs text-black/60">Size {item.size}</p>}
+                      {item.size && <p className="mt-1 text-xs text-black/60">{sizeLabel(item.size)}</p>}
                       {item.customizations?.notes && <p className="mt-1 text-xs text-black/50">Note: {item.customizations.notes}</p>}
                     </div>
                     <span className="text-sm font-medium">{formatStorePrice(multiplyNairaDecimal(item.price, item.quantity))}</span>

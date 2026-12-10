@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { User } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { startScroll, stopScroll } from "@/engine";
@@ -162,10 +162,19 @@ export default function SiteHeaderClient({ overlay = false, categories = [], sea
             <button
               type="button"
               onClick={() => setBagOpen(true)}
-              className="label draw grid h-11 min-w-11 place-items-center px-2 text-[12px] lg:h-7 lg:min-w-0 lg:px-0 lg:text-[13px]"
+              className="relative grid h-11 w-11 place-items-center transition-[transform,color] duration-300 ease-cloth hover:-translate-y-0.5 hover:text-thread lg:h-7 lg:w-7"
               aria-label={`Open bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+              title="Bag"
             >
-              Bag ({cartCount})
+              <ShoppingBag size={20} strokeWidth={1.5} aria-hidden="true" />
+              {cartCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0.5 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[var(--brand)] px-1 text-[10px] font-semibold leading-none text-white tabular-nums lg:-right-2 lg:-top-1.5"
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </button>
           </div>
         </div>

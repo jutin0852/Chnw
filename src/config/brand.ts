@@ -29,11 +29,11 @@ export const BRAND = {
     tiktok: "", // TODO
   },
 
-  /** Printed on invoices and receipts. */
+  /** Printed on invoices and receipts. Instagram is the only contact channel. */
   contact: {
-    addressLines: ["TODO: CHNW studio address", "Lagos, Nigeria"],
-    phones: "Tel: TODO",
-    email: "", // TODO
+    addressLines: ["Lagos, Nigeria"],
+    phones: "Instagram @chnw.ng",
+    email: "",
   },
 
   /** Hex colours for places CSS variables cannot reach (emails, PDFs, SVG icons). Keep in sync with globals.css. */
