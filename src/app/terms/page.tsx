@@ -1,7 +1,7 @@
 import PolicyPage from "../../components/store/policy-page";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Terms of use & sale", description: "Terms that apply when you shop with CHNW." };
+export const metadata: Metadata = { title: "Terms of use & sale", description: "The terms that apply when you order made-to-order clothing and bags from CHNW, including payment, production and delivery.", alternates: { canonical: "/terms" } };
 
 export default function TermsPage() {
   return <PolicyPage eyebrow="CHNW policies" title="Terms of use & sale" intro="These terms apply when you use the CHNW website or place an order with us." sections={[

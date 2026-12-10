@@ -77,17 +77,35 @@ export function productJsonLd(product: SeoProduct) {
       price: Number(product.price).toFixed(2),
       itemCondition: "https://schema.org/NewCondition",
       availability: available(product) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: BRAND.name },
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingDestination: { "@type": "DefinedRegion", addressCountry: "NG" },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          // Pieces are made after the order: 7 to 10 working days to make, then delivery.
-          handlingTime: { "@type": "QuantitativeValue", minValue: 7, maxValue: 10, unitCode: "DAY" },
-          transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" },
-        },
-      },
+      seller: { "@id": `${site}/#store` },
+      // No shippingDetails: Google requires a shipping rate with it, and CHNW confirms the delivery
+      // fee per address after the order. Add it here once there is a fixed fee.
+    },
+  };
+}
+
+/** A short search-result description: whole words only, at most `max` characters. */
+export function metaDescription(text: string, max = 158) {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s]+$/, "")}…`;
+}
+
+/** schema.org list of the pieces on a shop page, in the order shown, so Google sees the whole collection. */
+export function collectionJsonLd({ name, description, path, products }: { name: string; description: string; path: string; products: { productName: string; slug: string }[] }) {
+  const site = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description,
+    url: `${site}${path}`,
+    isPartOf: { "@id": `${site}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: products.length,
+      itemListElement: products.map((product, index) => ({ "@type": "ListItem", position: index + 1, url: `${site}/product/${product.slug}`, name: product.productName })),
     },
   };
 }

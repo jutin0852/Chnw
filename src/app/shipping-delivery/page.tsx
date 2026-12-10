@@ -1,7 +1,7 @@
 import PolicyPage from "../../components/store/policy-page";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Shipping & delivery", description: "CHNW delivery coverage, timing, and delivery terms for orders in Nigeria." };
+export const metadata: Metadata = { title: "Shipping & delivery", description: "CHNW delivers across Nigeria. Every piece is made after you order and arrives in about 7 to 10 working days. Delivery fees and timing explained.", alternates: { canonical: "/shipping-delivery" } };
 
 export default function ShippingDeliveryPage() {
   return <PolicyPage eyebrow="CHNW policies" title="Shipping & delivery" intro="These are the delivery terms for our ready-to-wear collection. We currently deliver within Nigeria only." sections={[
