@@ -11,6 +11,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
+import { isAdminNavActive } from "@/data/static-data";
 import Link from "next/link";
 
 export function NavMain({
@@ -35,7 +36,7 @@ export function NavMain({
               <SidebarMenuButton
                 asChild
                 tooltip={item.title}
-                isActive={pathname === item.url}
+                isActive={isAdminNavActive(pathname, item.url)}
               >
                 <Link href={item.url}>
                   {item.icon && <item.icon />}

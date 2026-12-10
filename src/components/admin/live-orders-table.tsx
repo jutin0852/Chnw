@@ -57,7 +57,7 @@ export function LiveOrdersTable({ orders }: { orders: AdminOrder[] }) {
                       order.paymentStatus === "paid" ? "default" : "outline"
                     }
                   >
-                    {order.paymentStatus}
+                    <span className="capitalize">{order.paymentStatus}</span>
                   </Badge>
                 </TableCell>
                 <TableCell>

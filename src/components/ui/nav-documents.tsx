@@ -9,6 +9,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
+import { isAdminNavActive } from "@/data/static-data";
 import Link from "next/link";
 
 export function NavDocuments({
@@ -28,7 +29,7 @@ export function NavDocuments({
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.name}>
-            <SidebarMenuButton isActive={pathname === item.url} asChild>
+            <SidebarMenuButton isActive={isAdminNavActive(pathname, item.url)} asChild>
               <Link href={item.url}>
                 <item.icon />
                 <span>{item.name}</span>
