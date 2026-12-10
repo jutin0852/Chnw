@@ -5,7 +5,8 @@ import { transactionDb } from "./transaction-db";
 import { orders } from "./schema";
 import { matchesPaystackPayment, verifyPaystackPayment } from "./paystack";
 import { bachsPaymentOutcome, getBachsCheckoutSession, matchesBachsPayment, type PaymentOutcome } from "./bachs";
-import { brandedEmail, escapeEmailHtml, sendEmail } from "./email";
+import { sendEmail } from "./email";
+import { orderConfirmationEmail } from "./order-emails";
 import { sendNewOrderAlert } from "./push";
 import { isReservationActive, releaseInventoryReservation } from "./inventory-reservations";
 import { formatNairaDecimal, parseNairaToKobo } from "./money";
@@ -15,16 +16,6 @@ export type PaymentVerificationResult =
   | { state: "pending"; message: string }
   | { state: "failed"; message: string }
   | { state: "review"; orderNumber: string };
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>'"]/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    "'": "&#39;",
-    '"': "&quot;",
-  })[character] || character);
-}
 
 /** One payment as a provider reports it, reduced to what finalising an order needs. */
 type ProviderPayment = { outcome: PaymentOutcome; matches: (reference: string, expectedAmountKobo: bigint) => boolean };
@@ -147,22 +138,8 @@ async function finalizeOrderPayment(reference: string, fetchPayment: () => Promi
     });
     if ("confirmation" in result && result.confirmation) {
       const confirmation = result.confirmation;
-      const itemsText = confirmation.items
-        .map((item) => {
-          const details = [item.colour ? `colour ${item.colour}` : "", item.size ? `size ${item.size}` : ""].filter(Boolean).join(", ");
-          return `- ${item.name} × ${item.quantity}${details ? ` (${details})` : ""} — ${formatNairaDecimal(item.totalPrice)}`;
-        })
-        .join("\n");
-      const itemsHtml = result.confirmation.items
-        .map((item) => `<tr><td style="padding:12px 0;border-bottom:1px solid var(--brand-line)"><strong>${escapeHtml(item.name)}</strong>${item.colour ? `<br><span style="color:#666;font-size:12px">Colour ${escapeHtml(item.colour)}</span>` : ""}${item.size ? `<br><span style="color:#666;font-size:12px">Size ${escapeHtml(item.size)}</span>` : ""}</td><td style="padding:12px 0;border-bottom:1px solid var(--brand-line);text-align:center">${item.quantity}</td><td style="padding:12px 0;border-bottom:1px solid var(--brand-line);text-align:right">${formatNairaDecimal(item.totalPrice)}</td></tr>`)
-        .join("");
       try {
-        await sendEmail({
-          to: confirmation.customerEmail,
-          subject: `Order ${result.orderNumber} confirmed — CHNW`,
-          text: `Hello ${confirmation.customerName},\n\nThank you for your order ${result.orderNumber}. Your payment was confirmed.\n\nItems:\n${itemsText}\n\nTotal: ${formatNairaDecimal(confirmation.totalAmount)}\n\nWe will email you again when your order is being prepared.`,
-          html: brandedEmail({ title: "Your order is confirmed.", eyebrow: `Order ${escapeHtml(result.orderNumber)}`, intro: `Thank you, ${escapeEmailHtml(confirmation.customerName)}. Your payment was confirmed and we are getting your order ready.`, body: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:22px;border-collapse:collapse;font-size:14px"><thead><tr><th align="left" style="padding:10px 0;border-bottom:1px solid #171717;font-size:11px;text-transform:uppercase;letter-spacing:1px">Item</th><th align="center" style="padding:10px 0;border-bottom:1px solid #171717;font-size:11px;text-transform:uppercase;letter-spacing:1px">Qty</th><th align="right" style="padding:10px 0;border-bottom:1px solid #171717;font-size:11px;text-transform:uppercase;letter-spacing:1px">Price</th></tr></thead><tbody>${itemsHtml}</tbody><tfoot><tr><td colspan="2" style="padding:16px 0 0;font-weight:bold">Total paid</td><td align="right" style="padding:16px 0 0;font-weight:bold">${formatNairaDecimal(confirmation.totalAmount)}</td></tr></tfoot></table>`, ctaLabel: "Visit the store", ctaUrl: getSiteUrl(), expiry: "We will email you again when your order is being prepared." }),
-        });
+        await sendEmail(orderConfirmationEmail({ to: confirmation.customerEmail, customerName: confirmation.customerName, orderNumber: result.orderNumber, totalAmount: confirmation.totalAmount, items: confirmation.items, siteUrl: getSiteUrl() }));
       } catch (error) {
         console.error("Order confirmation email failed", error);
       }
