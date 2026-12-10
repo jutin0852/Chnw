@@ -7,6 +7,7 @@ import StoreMotion from "../components/store/store-motion";
 import ServiceWorkerRegister from "../components/store/service-worker-register";
 import { getSiteUrl } from "@/lib/site-url";
 import { GoogleAnalytics } from "../components/analytics/google-analytics";
+import { CookieBanner } from "../components/analytics/cookie-consent";
 import { BRAND } from "@/config/brand";
 import { isIndexable, jsonLd } from "@/lib/seo";
 
@@ -148,6 +149,7 @@ export default function RootLayout({
         <CartProvider>{children}</CartProvider>
         <StoreMotion />
         <ServiceWorkerRegister />
+        <CookieBanner />
       </body>
     </html>
   );
