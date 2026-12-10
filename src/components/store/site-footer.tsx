@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BRAND } from "@/config/brand";
+import { CookieSettingsButton } from "../analytics/cookie-consent";
 
 export default function SiteFooter() {
   const chatHref = BRAND.social.instagram;
@@ -32,6 +33,7 @@ export default function SiteFooter() {
               <a href={BRAND.social.instagram} target="_blank" rel="noopener noreferrer" className="draw w-fit">Instagram</a>
               <Link href="/privacy" className="draw w-fit">Privacy</Link>
               <Link href="/terms" className="draw w-fit">Terms</Link>
+              <CookieSettingsButton className="draw w-fit text-left" />
             </div>
           </nav>
         </div>
