@@ -36,7 +36,6 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
         <NavDocuments items={adminNav.documents} />
       </SidebarContent>
       <SidebarFooter className="border-t border-black/10 p-3">
-        <NavUser user={{ ...user, avatar: "" }} />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -51,6 +50,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <NavUser user={{ ...user, avatar: "" }} />
       </SidebarFooter>
     </Sidebar>
   );

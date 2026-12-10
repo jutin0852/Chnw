@@ -151,6 +151,71 @@ function SidebarProvider({
   )
 }
 
+/**
+ * Phone menu behaviour: tapping any link closes the menu straight away (so the new page is not
+ * hidden behind it), and dragging the menu back towards its edge closes it like a drawer.
+ */
+function useSwipeToClose(side: "left" | "right", close: () => void) {
+  const drag = React.useRef<{ id: number; x: number; y: number; t: number; dx: number; horizontal: boolean | null } | null>(null)
+  const dragged = React.useRef(false)
+  const dir = side === "left" ? -1 : 1
+
+  const reset = (el: HTMLElement, animate: boolean) => {
+    el.style.transition = animate ? "transform 200ms ease-out" : ""
+    el.style.transform = ""
+  }
+
+  return {
+    onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+      if (e.pointerType === "mouse") return
+      drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, horizontal: null }
+      dragged.current = false
+    },
+    onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+      const d = drag.current
+      if (!d || d.id !== e.pointerId) return
+      const dx = e.clientX - d.x
+      const dy = e.clientY - d.y
+      if (d.horizontal === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+        d.horizontal = Math.abs(dx) > Math.abs(dy)
+        if (!d.horizontal) return
+      }
+      if (!d.horizontal) return
+      dragged.current = true
+      // Only follow the finger towards the closing edge.
+      d.dx = dir * dx > 0 ? dx : 0
+      e.currentTarget.style.transition = "none"
+      e.currentTarget.style.transform = `translateX(${d.dx}px)`
+    },
+    onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+      const d = drag.current
+      drag.current = null
+      if (!d || !d.horizontal) return
+      const el = e.currentTarget
+      const distance = Math.abs(d.dx)
+      const speed = distance / Math.max(1, e.timeStamp - d.t)
+      if (distance > el.offsetWidth * 0.3 || (distance > 30 && speed > 0.5)) close()
+      else reset(el, true)
+    },
+    onPointerCancel(e: React.PointerEvent<HTMLDivElement>) {
+      drag.current = null
+      reset(e.currentTarget, true)
+    },
+    onClickCapture(e: React.MouseEvent<HTMLDivElement>) {
+      // A drag that ends over a link is not a tap.
+      if (dragged.current) {
+        dragged.current = false
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+      const link = (e.target as HTMLElement).closest("a[href]")
+      if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey) close()
+    },
+  }
+}
+
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -164,6 +229,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const swipe = useSwipeToClose(side, () => setOpenMobile(false))
 
   if (collapsible === "none") {
     return (
@@ -187,13 +253,14 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
+          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) touch-pan-y p-0 [&>button]:hidden"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
             } as React.CSSProperties
           }
           side={side}
+          {...swipe}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Sidebar</SheetTitle>
