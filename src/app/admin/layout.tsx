@@ -4,7 +4,13 @@ import { AdminShell } from "../../components/admin/admin-layout-wrapper";
 import { requireAdmin } from "../../lib/admin-auth";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Store manager", robots: { index: false, follow: false } };
+// Adding to the Home Screen from an admin page installs the store manager (opens on Orders), not the shop.
+export const metadata: Metadata = {
+  title: "Store manager",
+  robots: { index: false, follow: false },
+  manifest: "/admin.webmanifest",
+  appleWebApp: { capable: true, title: "CHNW Admin", statusBarStyle: "default" },
+};
 
 export default async function Page({
   children,
