@@ -6,7 +6,8 @@ import { z } from "zod";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { auth } from "../../lib/auth";
 import { transactionDb } from "../../lib/transaction-db";
-import { categories, orderItems, orders, products, productImages, productVariants } from "../../lib/schema";
+import { categories, documentCounters, orderItems, orders, products, productImages, productVariants } from "../../lib/schema";
+import { formatOrderNumber } from "@/lib/order-number";
 import { initializePaystackPayment } from "@/lib/paystack";
 import { initializeBachsPayment } from "@/lib/bachs";
 import { activePaymentProvider } from "@/lib/payments";
@@ -115,7 +116,7 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
       const productCategories = categoryIds.length ? await tx.select().from(categories).where(inArray(categories.id, categoryIds)) : [];
       const categoryById = new Map(productCategories.map((category) => [category.id, category]));
       if (catalogProducts.some((product) => categoryById.get(product.categoryId || "")?.slug === MADE_TO_ORDER_CATEGORY_SLUG)) {
-        throw new Error("Made-to-order pieces are arranged directly with us. Please use the WhatsApp enquiry button on the product page.");
+        throw new Error("Made-to-order pieces are arranged directly with us. Please message us on Instagram from the product page.");
       }
 
       const productsById = new Map(
@@ -186,8 +187,13 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
         BigInt(0),
       );
       if (totalKobo <= BigInt(0)) throw new Error("The order total must be greater than zero.");
-      // Older orders keep their GS- codes; new ones use the CHNW- prefix.
-      const orderNumber = `CHNW-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+      // "CHNW-CLILLA-0007": a word from the first piece, then the next number from the order counter.
+      const [counter] = await tx
+        .insert(documentCounters)
+        .values({ kind: "order", lastNumber: 1 })
+        .onConflictDoUpdate({ target: documentCounters.kind, set: { lastNumber: sql`${documentCounters.lastNumber} + 1`, updatedAt: new Date() } })
+        .returning({ lastNumber: documentCounters.lastNumber });
+      const orderNumber = formatOrderNumber(lineItems[0].product.productName, counter.lastNumber);
       const paymentReference = `CHNW-${crypto.randomUUID().replaceAll("-", "")}`;
 
       const [order] = await tx
