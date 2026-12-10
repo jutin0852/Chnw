@@ -11,7 +11,11 @@ export const BRAND = {
   /** Short line used under the logo, in metadata and on the home page. */
   tagline: "Slow fashion, reworked.",
   description: "CHNW is a Nigerian slow-fashion label making small-batch pieces from reworked denim.",
-  keywords: ["CHNW", "slow fashion", "reworked denim", "upcycled fashion", "Nigerian fashion"],
+  /** Home page title and description for Google: what is sold, and where, in the words shoppers search with. */
+  seoTitle: "CHNW | Handmade denim skirts, dresses & bags in Nigeria",
+  seoDescription:
+    "Shop CHNW: handmade denim skirts, dresses, two-piece sets and faux leather bags, made to order in Lagos in UK sizes 4 to 20. Delivered across Nigeria in 7 to 10 working days.",
+  keywords: ["CHNW", "denim skirts Nigeria", "handmade clothing Lagos", "made to order dresses", "faux leather bags Nigeria", "slow fashion", "reworked denim", "Nigerian fashion brand"],
 
   /** Production domain, without protocol or www. */
   domain: "chnwng.com",

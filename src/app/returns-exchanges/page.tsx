@@ -1,7 +1,7 @@
 import PolicyPage from "../../components/store/policy-page";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Returns & exchanges", description: "CHNW returns and exchanges policy for ready-to-wear purchases." };
+export const metadata: Metadata = { title: "Returns & exchanges", description: "How to request an exchange, repair or replacement for a CHNW piece, which items qualify, and what to do if an item arrives faulty.", alternates: { canonical: "/returns-exchanges" } };
 
 export default function ReturnsExchangesPage() {
   return <PolicyPage eyebrow="CHNW policies" title="Returns & exchanges" intro="We want you to feel confident in your purchase. Please read these terms before ordering a ready-to-wear item." sections={[

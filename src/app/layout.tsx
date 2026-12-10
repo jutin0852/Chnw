@@ -50,18 +50,19 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-const pageTitle = `${BRAND.name} | ${BRAND.tagline}`;
+const pageTitle = BRAND.seoTitle;
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   appleWebApp: { capable: true, title: BRAND.shortName, statusBarStyle: "default" },
   formatDetection: { telephone: false },
-  alternates: { canonical: "/" },
+  // No site-wide canonical: each page declares its own. A canonical here would be inherited by
+  // every page without one and tell Google that page is a copy of the home page.
   title: {
     default: pageTitle,
     template: `%s | ${BRAND.name}`,
   },
-  description: BRAND.description,
+  description: BRAND.seoDescription,
   applicationName: BRAND.name,
   icons: {
     icon: [
@@ -117,18 +118,30 @@ export default function RootLayout({
           "@context": "https://schema.org",
           "@graph": [
             {
-              "@type": "ClothingStore",
+              // OnlineStore, not ClothingStore: a shop listing (ClothingStore) needs a street address and opening hours.
+              "@type": "OnlineStore",
               "@id": `${getSiteUrl()}/#store`,
               name: BRAND.name,
               url: getSiteUrl(),
-              logo: `${getSiteUrl()}/brand/favicon-192.png`,
+              logo: { "@type": "ImageObject", url: `${getSiteUrl()}/brand/favicon-192.png`, width: 192, height: 192 },
               image: `${getSiteUrl()}/brand/og-image.png`,
-              description: BRAND.description,
-              areaServed: BRAND.areaServed,
+              description: BRAND.seoDescription,
+              slogan: BRAND.tagline,
+              areaServed: { "@type": "Country", name: "Nigeria" },
               currenciesAccepted: "NGN",
+              contactPoint: { "@type": "ContactPoint", contactType: "customer service", url: BRAND.social.instagram, availableLanguage: "English" },
               sameAs: [BRAND.social.instagram, BRAND.social.facebook, BRAND.social.tiktok].filter(Boolean),
             },
-            { "@type": "WebSite", "@id": `${getSiteUrl()}/#website`, name: BRAND.name, url: getSiteUrl(), publisher: { "@id": `${getSiteUrl()}/#store` } },
+            {
+              "@type": "WebSite",
+              "@id": `${getSiteUrl()}/#website`,
+              name: BRAND.name,
+              url: getSiteUrl(),
+              inLanguage: "en-NG",
+              publisher: { "@id": `${getSiteUrl()}/#store` },
+              // The shop already searches with ?q=, so Google can offer a search box for the store.
+              potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${getSiteUrl()}/shop?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+            },
           ],
         }) }} />
         <CartProvider>{children}</CartProvider>

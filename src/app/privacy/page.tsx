@@ -1,7 +1,7 @@
 import PolicyPage from "../../components/store/policy-page";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy policy", description: "How CHNW collects and uses customer information." };
+export const metadata: Metadata = { title: "Privacy policy", description: "How CHNW collects, uses and protects your details when you shop for handmade clothing and bags on chnwng.com.", alternates: { canonical: "/privacy" } };
 
 export default function PrivacyPage() {
   return <PolicyPage eyebrow="CHNW policies" title="Privacy" intro="This policy explains the information CHNW collects when you visit our store or place an order, and how we use it." sections={[

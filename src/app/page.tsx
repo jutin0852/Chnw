@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import { BRAND } from "@/config/brand";
 import Link from "next/link";
 import { getAllProducts } from "../lib/store-queries";
 import { collapseColourways } from "@/config/colourways";
@@ -13,6 +15,12 @@ import { formatStorePrice } from "../components/store/currency";
 import { getHeroFilms, getProductFilms, getReelFilms } from "@/lib/films-queries";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: BRAND.seoTitle },
+  description: BRAND.seoDescription,
+  alternates: { canonical: "/" },
+};
 
 const NEW_IN = ["the-triangle-tote", "the-crochet-denim-skirt", "the-gigi-pants-polka-dot", "the-soni-dress", "the-asymmetric-denim-skirt"];
 

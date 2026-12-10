@@ -10,7 +10,7 @@ import { pieceNumbers } from "../../../components/store/catalog";
 import { getAllProducts, getProductBySlug } from "../../../lib/store-queries";
 import { getProductFilms } from "@/lib/films-queries";
 import { getSiteUrl } from "@/lib/site-url";
-import { breadcrumbJsonLd, jsonLd, productJsonLd, productShareImage } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLd, metaDescription, productJsonLd, productShareImage } from "@/lib/seo";
 import { formatStorePrice } from "@/components/store/currency";
 
 export const dynamic = "force-dynamic";
@@ -21,12 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!product) return { title: "Product unavailable", robots: { index: false, follow: false } };
   const price = formatStorePrice(product.price);
   const summary = product.description?.replace(/\s+/g, " ").trim() || `${product.productName}, made to order by CHNW in Nigeria.`;
-  // Lead with the price so it shows in WhatsApp and Google snippets; keep within ~160 characters.
-  const description = `${price}. ${summary}`.slice(0, 160);
+  // Lead with the price so it shows in WhatsApp and Google snippets; whole words, within ~160 characters.
+  const description = metaDescription(`${price}. ${summary} Handmade to order in Lagos, delivered across Nigeria.`);
+  // "The Soni Dress | Handmade dresses | CHNW": the category word is what people search for. Kept under ~60 characters.
+  const withCategory = product.category?.name ? `${product.productName} | Handmade ${product.category.name.toLowerCase()}` : product.productName;
+  const title = withCategory.length + 7 <= 62 ? withCategory : product.productName;
   const image = product.images[0]?.imageUrl;
   const imageUrl = image ? productShareImage(new URL(image, getSiteUrl()).toString(), product.productName, product.price) : undefined;
   return {
-    title: product.productName,
+    title,
     description,
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
@@ -67,6 +70,7 @@ export default async function ProductPage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd(product)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd([
+        { name: "Home", path: "/" },
         { name: "Shop", path: "/shop" },
         ...(product.category?.slug ? [{ name: product.category.name, path: `/shop?category=${product.category.slug}` }] : []),
         { name: product.productName, path: `/product/${product.slug}` },
