@@ -14,7 +14,7 @@ export const BRAND = {
   keywords: ["CHNW", "slow fashion", "reworked denim", "upcycled fashion", "Nigerian fashion"],
 
   /** Production domain, without protocol or www. */
-  domain: "chnw.ng", // TODO: confirm the domain CHNW will launch on
+  domain: "chnwng.com",
   locale: "en_NG",
   areaServed: "NG",
 
