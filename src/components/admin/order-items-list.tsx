@@ -1,4 +1,5 @@
 import { formatStorePrice } from "@/components/store/currency";
+import { sizeLabel } from "@/components/store/catalog";
 
 type OrderItem = {
   id: string;
@@ -55,7 +56,7 @@ export function OrderItemsList({ items }: { items: OrderItem[] }) {
                 ) : null}
                 <div>
                   <dt className="text-muted-foreground">Size</dt>
-                  <dd className="mt-1 font-medium">{item.size || "—"}</dd>
+                  <dd className="mt-1 font-medium">{item.size ? sizeLabel(item.size) : "—"}</dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Quantity</dt>

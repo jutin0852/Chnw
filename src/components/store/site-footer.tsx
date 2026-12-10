@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { BRAND } from "@/config/brand";
 
-const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
-
 export default function SiteFooter() {
-  const chatHref = whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hello CHNW, I have a question about a piece.")}` : BRAND.social.instagram;
+  const chatHref = BRAND.social.instagram;
   return (
     <footer className="bg-paper text-ink">
       <div className="mx-auto flex max-w-[1500px] flex-col gap-14 px-4 pb-6 pt-16 sm:px-8 lg:px-12 lg:pt-24">
@@ -12,7 +10,7 @@ export default function SiteFooter() {
           <div className="flex max-w-md flex-col items-start gap-5">
             <p className="font-display text-[28px] leading-[1.1] sm:text-[34px]">Questions about fit, or a piece made your way?</p>
             <a href={chatHref} target="_blank" rel="noopener noreferrer" className="pill pill--line">
-              {whatsapp ? "Chat with us on WhatsApp" : "Message us on Instagram"}
+              Message us on Instagram
             </a>
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-3 text-[15px] sm:grid-cols-3">

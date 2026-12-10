@@ -1,6 +1,7 @@
 import { BRAND } from "@/config/brand";
 import { brandedEmail, escapeEmailHtml } from "./email";
 import { formatNairaDecimal } from "./money";
+import { sizeLabel } from "@/components/store/catalog";
 
 export type OrderStatusEmailStatus = "processing" | "shipped" | "delivered" | "cancelled";
 
@@ -99,12 +100,12 @@ export function orderConfirmationEmail(input: { to: string; customerName: string
   const head = `padding:10px 0;border-bottom:1px solid ${ink};font-size:11px;text-transform:uppercase;letter-spacing:1px`;
   const itemsText = input.items
     .map((item) => {
-      const details = [item.colour ? `colour ${item.colour}` : "", item.size ? `size ${item.size}` : ""].filter(Boolean).join(", ");
+      const details = [item.colour ? `colour ${item.colour}` : "", item.size ? sizeLabel(item.size) : ""].filter(Boolean).join(", ");
       return `- ${item.name} × ${item.quantity}${details ? ` (${details})` : ""} — ${formatNairaDecimal(item.totalPrice)}`;
     })
     .join("\n");
   const itemsHtml = input.items
-    .map((item) => `<tr><td style="${cell}"><strong style="color:${ink}">${escapeEmailHtml(item.name)}</strong>${item.colour ? `<br><span style="color:${muted};font-size:12px">Colour ${escapeEmailHtml(item.colour)}</span>` : ""}${item.size ? `<br><span style="color:${muted};font-size:12px">Size ${escapeEmailHtml(item.size)}</span>` : ""}</td><td style="${cell};text-align:center">${item.quantity}</td><td style="${cell};text-align:right;white-space:nowrap">${formatNairaDecimal(item.totalPrice)}</td></tr>`)
+    .map((item) => `<tr><td style="${cell}"><strong style="color:${ink}">${escapeEmailHtml(item.name)}</strong>${item.colour ? `<br><span style="color:${muted};font-size:12px">Colour ${escapeEmailHtml(item.colour)}</span>` : ""}${item.size ? `<br><span style="color:${muted};font-size:12px">${escapeEmailHtml(sizeLabel(item.size))}</span>` : ""}</td><td style="${cell};text-align:center">${item.quantity}</td><td style="${cell};text-align:right;white-space:nowrap">${formatNairaDecimal(item.totalPrice)}</td></tr>`)
     .join("");
   const table = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:22px;border-collapse:collapse;font-size:14px;color:${ink}"><thead><tr><th align="left" style="${head}">Item</th><th align="center" style="${head}">Qty</th><th align="right" style="${head}">Price</th></tr></thead><tbody>${itemsHtml}</tbody><tfoot><tr><td colspan="2" style="padding:16px 0 0;font-weight:bold">Total paid</td><td align="right" style="padding:16px 0 0;font-weight:bold;white-space:nowrap">${formatNairaDecimal(input.totalAmount)}</td></tr></tfoot></table>`;
   return {

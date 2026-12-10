@@ -1,6 +1,6 @@
 "use client";
 
-import { MADE_TO_ORDER_CATEGORY_SLUG } from "@/config/brand";
+import { BRAND, MADE_TO_ORDER_CATEGORY_SLUG } from "@/config/brand";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,10 +56,6 @@ export default function ProductDetail({ product, number, film }: { product: Deta
     ? (product.inventoryMigrationStatus === "migrated" && selectedVariant && !selectedVariant.isActive ? 0 : 99)
     : product.inventoryMigrationStatus === "migrated" ? (selectedVariant?.inventoryCount ?? 0) : (product.inventoryCount ?? 0);
   const isCustomWear = product.category?.slug === MADE_TO_ORDER_CATEGORY_SLUG;
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "");
-  const whatsappHref = whatsappNumber
-    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello CHNW, I have a question about the ${product.productName}.`)}`
-    : undefined;
   const needsSize = realSizes.length > 0;
   const isAvailable = needsSize && !size ? anyStock : stock > 0;
   const chosenRow = size ? UK_SIZE_CHART.find(([s]) => s === sizeValue(size)) : undefined;
@@ -163,12 +159,8 @@ export default function ProductDetail({ product, number, film }: { product: Deta
           {isCustomWear ? (
             <div className="flex flex-col gap-4 border-y border-ink py-6">
               <p className="label text-[12px]">How custom orders work</p>
-              <p className="text-[15px] leading-[1.6] text-[#3d3832]">This piece is made to order around you. Message us on WhatsApp to agree your size, timing and details.</p>
-              {whatsappHref ? (
-                <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="pill pill--red w-full">Enquire on WhatsApp</a>
-              ) : (
-                <button disabled className="pill pill--ink w-full">WhatsApp enquiries coming soon</button>
-              )}
+              <p className="text-[15px] leading-[1.6] text-[#3d3832]">This piece is made to order around you. Message us on Instagram ({BRAND.social.instagramHandle}) to agree your size, timing and details.</p>
+              <a href={BRAND.social.instagram} target="_blank" rel="noopener noreferrer" className="pill pill--red w-full">Enquire on Instagram</a>
             </div>
           ) : (
             <>
@@ -283,7 +275,6 @@ export default function ProductDetail({ product, number, film }: { product: Deta
 
               <div className="hidden flex-col gap-3 lg:flex">
                 <button type="button" disabled={!isAvailable} onClick={addProduct} className="pill pill--red w-full !py-[18px] text-[16px]">{ctaLabel}</button>
-                {whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="pill pill--line w-full">Ask about it on WhatsApp</a>}
               </div>
             </>
           )}
@@ -309,9 +300,6 @@ export default function ProductDetail({ product, number, film }: { product: Deta
       {!isCustomWear && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-paper/95 px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm lg:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
-            {whatsappHref && (
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Ask about it on WhatsApp" className="label grid h-[52px] shrink-0 place-items-center rounded-full border border-ink px-4 text-[11px]">Ask</a>
-            )}
             <button type="button" disabled={!isAvailable} onClick={addProduct} className="pill pill--red h-[52px] flex-1 !px-4 !py-0 text-[15px]">{ctaLabel}</button>
           </div>
         </div>

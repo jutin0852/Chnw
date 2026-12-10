@@ -64,9 +64,10 @@ export default async function Home() {
               <p className="max-w-[340px] text-[15px] leading-[1.55] text-white/90 lg:order-2 lg:mr-40">
                 Denim pieces and faux leather, cut and finished by hand after you order. Made once, made to last.
               </p>
-              <div className="flex items-baseline justify-between gap-5 border-t border-white/30 pt-4 lg:border-0 lg:pt-0">
-                <span className="font-display text-[38px] leading-none sm:text-[52px]">New in</span>
-                <Link href="/shop" className="label draw py-1 text-[12px] sm:text-[13px]">Shop new pieces</Link>
+              <div className="border-t border-white/30 pt-4 lg:border-0 lg:pt-0">
+                <Link href="/shop" className="pill pill--red w-full !px-9 !py-[18px] text-[16px] [--pill-flood:var(--ink)] sm:w-auto">
+                  Shop all pieces <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </div>
           </section>
@@ -75,7 +76,9 @@ export default async function Home() {
           <section aria-labelledby="new-title" className="mx-auto max-w-[1500px] px-4 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--line)] pb-5">
               <h2 id="new-title" data-split="lines" className="font-display text-[40px] leading-none sm:text-[56px]">New in the workroom</h2>
-              <Link href="/shop" className="label draw py-1 text-[13px]">All {products.length} pieces</Link>
+              <Link href="/shop" className="pill pill--line !px-6 !py-3 text-[14px]">
+                Shop all {products.length} pieces <span aria-hidden="true">→</span>
+              </Link>
             </div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
               {newIn.map((product, i) => (
