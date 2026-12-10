@@ -65,8 +65,8 @@ export default async function Home() {
                 Denim pieces and faux leather, cut and finished by hand after you order. Made once, made to last.
               </p>
               <div className="border-t border-white/30 pt-4 lg:border-0 lg:pt-0">
-                <Link href="/shop" className="pill pill--red w-full !px-9 !py-[18px] text-[16px] [--pill-flood:var(--ink)] sm:w-auto">
-                  Shop all pieces <span aria-hidden="true">→</span>
+                <Link href="/shop" className="label group inline-flex items-center gap-2 py-2 text-[13px] underline decoration-1 underline-offset-[6px] transition-colors hover:text-white/80">
+                  Shop all pieces <span aria-hidden="true" className="transition-transform duration-300 ease-cloth group-hover:translate-x-1">→</span>
                 </Link>
               </div>
             </div>
@@ -76,9 +76,12 @@ export default async function Home() {
           <section aria-labelledby="new-title" className="mx-auto max-w-[1500px] px-4 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--line)] pb-5">
               <h2 id="new-title" data-split="lines" className="font-display text-[40px] leading-none sm:text-[56px]">New in the workroom</h2>
-              <Link href="/shop" className="pill pill--line !px-6 !py-3 text-[14px]">
-                Shop all {products.length} pieces <span aria-hidden="true">→</span>
+              {/* Laptops: beside the heading. Phones: under the pieces, after scrolling through them. */}
+              <div className="hidden lg:block">
+                <Link href="/shop" className="label group inline-flex items-center gap-2 py-2 text-[13px] underline decoration-1 underline-offset-[6px] transition-colors hover:text-thread">
+                Shop all pieces <span aria-hidden="true" className="transition-transform duration-300 ease-cloth group-hover:translate-x-1">→</span>
               </Link>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
               {newIn.map((product, i) => (
@@ -97,6 +100,11 @@ export default async function Home() {
                   />
                 </div>
               ))}
+            </div>
+            <div className="mt-12 flex justify-center lg:hidden">
+              <Link href="/shop" className="label group inline-flex items-center gap-2 py-2 text-[13px] underline decoration-1 underline-offset-[6px] transition-colors hover:text-thread">
+                Shop all pieces <span aria-hidden="true" className="transition-transform duration-300 ease-cloth group-hover:translate-x-1">→</span>
+              </Link>
             </div>
           </section>
 
