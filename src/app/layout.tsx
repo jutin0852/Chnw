@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { CartProvider } from "../components/store/cart-context";
 import StoreMotion from "../components/store/store-motion";
+import ServiceWorkerRegister from "../components/store/service-worker-register";
 import { getSiteUrl } from "@/lib/site-url";
 import { GoogleAnalytics } from "../components/analytics/google-analytics";
 import { BRAND } from "@/config/brand";
@@ -70,7 +71,7 @@ export const metadata: Metadata = {
       { url: "/brand/favicon-192.png", type: "image/png", sizes: "192x192" },
     ],
     shortcut: [{ url: "/brand/favicon-32.png", type: "image/png" }],
-    apple: [{ url: "/brand/favicon-192.png", type: "image/png", sizes: "192x192" }],
+    apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
   keywords: [...BRAND.keywords],
   // Previews stay out of Google; the live store is indexed.
@@ -146,6 +147,7 @@ export default function RootLayout({
         }) }} />
         <CartProvider>{children}</CartProvider>
         <StoreMotion />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );
