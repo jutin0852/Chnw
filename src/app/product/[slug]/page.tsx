@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ProductDetail from "../../../components/store/product-detail";
 import ProductCard from "../../../components/store/product-card";
-import { collapseColourways, optionGroupFor } from "@/config/colourways";
+import { collapseColourways, liveOptionGroup } from "@/config/colourways";
 import SiteHeader from "../../../components/store/site-header";
 import SiteFooter from "../../../components/store/site-footer";
 import { pieceNumbers } from "../../../components/store/catalog";
@@ -62,7 +62,8 @@ export default async function ProductPage({
 
   const numbers = pieceNumbers(all);
   // "Wear it with": pieces from other families first, so the suggestions make an outfit.
-  const siblings = new Set(optionGroupFor(slug)?.items.map((i) => i.slug));
+  const group = liveOptionGroup(product.slug, all.map((p) => p.slug));
+  const siblings = new Set(group?.items.map((i) => i.slug));
   const others = collapseColourways(all.filter((p) => p.id !== product.id && !siblings.has(p.slug)));
   const related = [...others.filter((p) => p.category?.slug !== product.category?.slug), ...others.filter((p) => p.category?.slug === product.category?.slug)].slice(0, 4);
 
@@ -78,7 +79,7 @@ export default async function ProductPage({
       <SiteHeader />
       <main id="main" tabIndex={-1} className="min-h-screen bg-paper pb-24 text-ink outline-none lg:pb-0">
         <Suspense fallback={<div className="min-h-screen" />}>
-          <ProductDetail product={product} number={numbers.get(product.id)} film={productFilm[product.slug]} />
+          <ProductDetail product={product} number={numbers.get(product.id)} film={productFilm[product.slug]} group={group} />
         </Suspense>
         {related.length > 0 && (
           <section aria-labelledby="with-title" className="bg-mist">

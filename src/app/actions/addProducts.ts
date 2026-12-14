@@ -8,14 +8,15 @@ import { createProduct } from "../../lib/admin/queries/product";
 import { db } from "../../lib/db";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "../../lib/admin-auth";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { slugify } from "@/lib/slug";
 import { koboToNairaDecimal, parseNairaToKobo } from "@/lib/money";
 import { cleanColours } from "@/config/colours";
 
 // import { revalidatePath } from "next/cache";
 
 export async function checkSlugExists(productName: string) {
-  const slug = productName.toLowerCase().replace(/\s+/g, "-");
+  const slug = slugify(productName);
 
   const existing = await db
     .select({ id: products.id })
@@ -92,9 +93,7 @@ export async function createProductAction(formData: FormData) {
   }
   const dbData = {
     productName: validatedProductFields.data.productName, // Map productName to name
-    slug: validatedProductFields.data.productName
-      .toLowerCase()
-      .replace(/\s+/g, "-"), // Generate slug
+    slug: slugify(validatedProductFields.data.productName),
     description: validatedProductFields.data.description ?? null,
     price: koboToNairaDecimal(priceKobo),
     costPrice: costPriceKobo === null ? null : koboToNairaDecimal(costPriceKobo),
@@ -119,8 +118,10 @@ export async function createProductAction(formData: FormData) {
       variantInventory,
     );
 
+    // Show the new piece in the shop, menu and search straight away.
+    revalidateTag("products", "max");
     revalidatePath("/");
-    revalidatePath("/sitemap.xml");
+    revalidatePath("/shop");
 
     return {
       success: true,

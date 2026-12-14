@@ -4,8 +4,6 @@ export type OptionGroup = { label: string; items: { slug: string; name: string }
 
 export const optionGroups: OptionGroup[] = [
   { label: "Colour", items: [{ slug: "the-triangle-tote", name: "Black" }, { slug: "the-triangle-tote-brown", name: "Brown" }, { slug: "the-triangle-tote-cherry-red", name: "Cherry red" }] },
-  { label: "Colour", items: [{ slug: "the-crochet-denim-skirt", name: "Black" }, { slug: "the-crochet-denim-skirt-blue", name: "Blue" }] },
-  { label: "Colour", items: [{ slug: "the-halter-tank", name: "Black" }, { slug: "the-halter-tank-burgundy", name: "Burgundy" }] },
   { label: "Colour", items: [{ slug: "the-soni-dress", name: "Black" }, { slug: "the-soni-dress-tan", name: "Tan" }] },
   { label: "Colour", items: [{ slug: "the-clilla-set", name: "Blue" }, { slug: "the-clilla-set-black", name: "Black" }] },
   { label: "Print", items: [{ slug: "the-gigi-pants", name: "Black and red" }, { slug: "the-gigi-pants-polka-dot", name: "Polka dot" }] },
@@ -16,10 +14,26 @@ export const optionGroups: OptionGroup[] = [
 
 export const optionGroupFor = (slug: string) => optionGroups.find((g) => g.items.some((i) => i.slug === slug));
 
+/**
+ * The options to offer on a product page: only pieces that are live in the shop, so a colour that
+ * was never added (or was switched off) never links to a missing page. None when only this piece is left.
+ */
+export function liveOptionGroup(slug: string, liveSlugs: Iterable<string>): OptionGroup | undefined {
+  const group = optionGroupFor(slug);
+  if (!group) return undefined;
+  const live = new Set(liveSlugs);
+  const items = group.items.filter((i) => i.slug === slug || live.has(i.slug));
+  return items.length > 1 ? { ...group, items } : undefined;
+}
+
 /** One piece in several colours, sizes or lengths: the shop lists the first and the product page offers the rest. */
 export function collapseColourways<T extends { slug: string }>(products: T[]): T[] {
+  // Keep the first option that is actually in the list, so hiding one colour never hides the rest.
+  const present = new Set(products.map((p) => p.slug));
   const hidden = new Set(
-    optionGroups.filter((g) => g.label !== "Print").flatMap((g) => g.items.slice(1).map((i) => i.slug)),
+    optionGroups
+      .filter((g) => g.label !== "Print")
+      .flatMap((g) => g.items.filter((i) => present.has(i.slug)).slice(1).map((i) => i.slug)),
   );
   return products.filter((p) => !hidden.has(p.slug));
 }

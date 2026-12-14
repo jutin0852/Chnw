@@ -2,10 +2,11 @@
 // customer then picks one on the product page and it is saved with their order.
 export const PRODUCT_COLOURS = [
   { name: "Black", swatch: "#141210" },
-  { name: "Red", swatch: "#a40009" },
-  { name: "Purple", swatch: "#5b2a6e" },
+  { name: "Cherry red", swatch: "#a40009" },
+  { name: "Burgundy", swatch: "#5c1a24" },
   { name: "Olive green", swatch: "#5f6b2f" },
   { name: "Brown", swatch: "#6b4428" },
+  { name: "Blue", swatch: "#3d5a80" },
 ] as const;
 
 export const swatchFor = (name: string) => PRODUCT_COLOURS.find((c) => c.name.toLowerCase() === name.toLowerCase())?.swatch;

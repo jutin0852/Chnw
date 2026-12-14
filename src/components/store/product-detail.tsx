@@ -13,7 +13,7 @@ import { useCart, type StoreProduct } from "./cart-context";
 import { useCartFeedback } from "./use-cart-feedback";
 import { UK_SIZE_CHART, sizeLabel, sizeValue } from "./catalog";
 import type { Film } from "@/config/films";
-import { optionGroupFor } from "@/config/colourways";
+import type { OptionGroup } from "@/config/colourways";
 import { swatchFor } from "@/config/colours";
 
 type DetailProduct = StoreProduct & {
@@ -22,9 +22,8 @@ type DetailProduct = StoreProduct & {
   careInstructions?: string | null;
 };
 
-export default function ProductDetail({ product, number, film }: { product: DetailProduct; number?: string; film?: Film }) {
+export default function ProductDetail({ product, number, film, group }: { product: DetailProduct; number?: string; film?: Film; group?: OptionGroup }) {
   const searchParams = useSearchParams();
-  const group = optionGroupFor(product.slug);
   const editMode = searchParams.get("edit") === "1";
   const realSizes = (product.sizes || []).filter((s) => s && s !== "ONE_SIZE");
   const initialSize = searchParams.get("size") || (realSizes.length ? "" : product.sizes?.[0] || "");

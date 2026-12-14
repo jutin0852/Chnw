@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag } from "lucide-react";
 import { createOrder } from "../../app/actions/createOrder";
@@ -10,6 +10,11 @@ import { useCart } from "./cart-context";
 import { cloudinaryThumb, sizeLabel } from "./catalog";
 import { formatStorePrice } from "./currency";
 import { multiplyNairaDecimal } from "@/lib/money";
+
+// Lets phones fill in the customer's saved details in one tap.
+const AUTOFILL: Record<string, string> = { customerName: "name", customerEmail: "email", customerPhone: "tel", street: "street-address", city: "address-level2", state: "address-level1" };
+// Digits with optional +, spaces, dashes, dots or brackets; at least 7 digits.
+const PHONE_PATTERN = String.raw`\+?[\d\s\(\)\.\-]{7,30}`;
 
 const fields = [
   ["customerName", "Full name", "text"],
@@ -26,6 +31,18 @@ export default function CheckoutForm({ initialCustomer }: { initialCustomer?: { 
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+
+  // Back from the payment page, the browser can restore this page as it was: button still busy and
+  // the old checkout key, which would reopen the old payment even if the bag has changed. Start fresh.
+  useEffect(() => {
+    function restored(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      setPending(false);
+      setIdempotencyKey(crypto.randomUUID());
+    }
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
 
   async function submit(formData: FormData) {
     setPending(true);
@@ -92,6 +109,8 @@ export default function CheckoutForm({ initialCustomer }: { initialCustomer?: { 
                       name={name}
                       type={type}
                       required
+                      autoComplete={AUTOFILL[name]}
+                      {...(name === "customerPhone" ? { inputMode: "tel" as const, pattern: PHONE_PATTERN, title: "Enter a phone number, e.g. 0803 123 4567 or +234 803 123 4567" } : {})}
                       defaultValue={name === "customerName" ? initialCustomer?.name || "" : name === "customerEmail" ? initialCustomer?.email || "" : name === "customerPhone" ? initialCustomer?.phone || "" : initialCustomer?.[name as keyof typeof initialCustomer] || ""}
                       className="w-full border border-black bg-white px-4 py-3 text-sm outline-none transition-colors placeholder:text-black/35 focus:border-[var(--brand)] focus:ring-1 focus:ring-[var(--brand)]"
                     />
