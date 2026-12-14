@@ -4,7 +4,8 @@ import { requireAdmin } from "../../lib/admin-auth";
 import { db } from "../../lib/db";
 import { transactionDb } from "../../lib/transaction-db";
 import { orderItems, orders, productImages, productVariants, products } from "../../lib/schema";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ne, or, sql } from "drizzle-orm";
+import { slugify } from "@/lib/slug";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { koboToNairaDecimal, parseNairaToKobo } from "@/lib/money";
 import { cleanColours } from "@/config/colours";
@@ -117,28 +118,17 @@ export async function updateProduct(
   if (name.length < 3 || priceKobo <= BigInt(0) || (values.inventoryCount ?? 0) < 0) {
     return { success: false, message: "Please enter valid product details." };
   }
-  const slug = name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  const duplicate = await db
+  // The web address stays the same when a product is renamed, so links already shared on
+  // Instagram or found on Google keep working. Two products still cannot share a name.
+  const [current] = await db.select({ slug: products.slug }).from(products).where(eq(products.id, productId)).limit(1);
+  if (!current) return { success: false, message: "This product no longer exists. Refresh the page." };
+  const slug = current.slug;
+  const [sameName] = await db
     .select({ id: products.id })
     .from(products)
-    .where(and(eq(products.slug, slug), eq(products.id, productId)))
+    .where(and(ne(products.id, productId), or(eq(products.slug, slugify(name)), sql`lower(${products.productName}) = ${name.toLowerCase()}`)))
     .limit(1);
-  if (duplicate.length === 0) {
-    const existingSlug = await db
-      .select({ id: products.id })
-      .from(products)
-      .where(eq(products.slug, slug))
-      .limit(1);
-    if (existingSlug.length > 0)
-      return {
-        success: false,
-        message: "A product with this name already exists.",
-      };
-  }
+  if (sameName) return { success: false, message: "A product with this name already exists." };
   const unlimitedStock = values.unlimitedStock ?? true;
   // The HTTP driver (db) cannot run interactive transactions; this one uses WebSockets.
   try {
@@ -169,7 +159,6 @@ export async function updateProduct(
         const variantInventoryTotal = nextVariants.reduce((total, variant) => total + variant.inventoryCount, 0);
         await tx.update(products).set({
         productName: name,
-        slug,
         description: values.description?.trim() || null,
         price: koboToNairaDecimal(priceKobo),
         costPrice: costPriceKobo === null ? null : koboToNairaDecimal(costPriceKobo),
@@ -190,7 +179,6 @@ export async function updateProduct(
       } else {
         await tx.update(products).set({
           productName: name,
-          slug,
           description: values.description?.trim() || null,
           price: koboToNairaDecimal(priceKobo),
           costPrice: costPriceKobo === null ? null : koboToNairaDecimal(costPriceKobo),

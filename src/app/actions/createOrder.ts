@@ -17,7 +17,7 @@ import { koboToNairaDecimal, parseNairaToKobo } from "@/lib/money";
 const checkoutSchema = z.object({
   customerName: z.string().trim().min(2).max(100),
   customerEmail: z.string().trim().email().max(255),
-  customerPhone: z.string().trim().min(5).max(30),
+  customerPhone: z.string().trim().max(30).regex(/^\+?[\d\s().-]+$/, "Enter a valid phone number.").refine((v) => v.replace(/\D/g, "").length >= 7, "Enter a valid phone number."),
   idempotencyKey: z.string().uuid(),
   street: z.string().trim().min(3).max(200),
   city: z.string().trim().min(2).max(100),
@@ -49,10 +49,13 @@ function createSiteUrl(requestHeaders: Headers) {
   const configuredUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL;
   if (configuredUrl) return configuredUrl.replace(/\/$/, "");
   const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
-  if (!host) throw new Error("We could not determine the checkout address.");
+  if (!host) throw new CheckoutError("We could not determine the checkout address.");
   const protocol = requestHeaders.get("x-forwarded-proto") || "http";
   return `${protocol}://${host}`;
 }
+
+/** A reason the customer can act on. Anything else is logged and shown as a general message. */
+class CheckoutError extends Error {}
 
 function isUniqueViolation(error: unknown) {
   return Boolean(error && typeof error === "object" && "code" in error && error.code === "23505");
@@ -78,6 +81,7 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
   });
 
   if (!parsed.success) {
+    if (parsed.error.issues.some((issue) => issue.path[0] === "customerPhone")) return { success: false, message: "Enter a valid phone number, e.g. 0803 123 4567." };
     return { success: false, message: "Please complete all checkout fields. We currently deliver within Nigeria only." };
   }
 
@@ -92,14 +96,14 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
       });
       if (existingOrder) {
         const sameCustomer = existingOrder.customerEmail.toLowerCase() === parsed.data.customerEmail.toLowerCase() && (!session?.user.id || !existingOrder.userId || session.user.id === existingOrder.userId);
-        if (!sameCustomer) throw new Error("This checkout key is not valid for the submitted customer.");
+        if (!sameCustomer) throw new CheckoutError("This checkout key is not valid for the submitted customer.");
         if (existingOrder.paymentStatus === "pending" && existingOrder.reservationStatus === "active" && existingOrder.paymentAuthorizationUrl) {
           return { kind: "existing" as const, authorizationUrl: existingOrder.paymentAuthorizationUrl };
         }
         if (existingOrder.paymentStatus === "pending" && existingOrder.reservationStatus === "active") {
-          throw new Error("Your payment is still being prepared. Please try again in a moment.");
+          throw new CheckoutError("Your payment is still being prepared. Please try again in a moment.");
         }
-        throw new Error("This checkout is no longer active. Please return to your bag and start checkout again.");
+        throw new CheckoutError("This checkout is no longer active. Please return to your bag and start checkout again.");
       }
 
       const catalogProducts = await tx
@@ -110,13 +114,13 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
         );
 
       if (catalogProducts.length !== productIds.length) {
-        throw new Error("One or more products are no longer available.");
+        throw new CheckoutError("One or more products are no longer available.");
       }
       const categoryIds = catalogProducts.map((product) => product.categoryId).filter((id): id is string => Boolean(id));
       const productCategories = categoryIds.length ? await tx.select().from(categories).where(inArray(categories.id, categoryIds)) : [];
       const categoryById = new Map(productCategories.map((category) => [category.id, category]));
       if (catalogProducts.some((product) => categoryById.get(product.categoryId || "")?.slug === MADE_TO_ORDER_CATEGORY_SLUG)) {
-        throw new Error("Made-to-order pieces are arranged directly with us. Please message us on Instagram from the product page.");
+        throw new CheckoutError("Made-to-order pieces are arranged directly with us. Please message us on Instagram from the product page.");
       }
 
       const productsById = new Map(
@@ -132,22 +136,22 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
       const lineItems = parsed.data.items.map((item) => {
         const product = productsById.get(item.productId);
         if (!product) {
-          throw new Error("One or more products are no longer available.");
+          throw new CheckoutError("One or more products are no longer available.");
         }
         const variant = item.variantId ? variantsById.get(item.variantId) : undefined;
         if (product.inventoryMigrationStatus === "migrated") {
-          if (!variant || variant.productId !== product.id || !variant.isActive || variant.size !== (item.size || "ONE_SIZE")) throw new Error(`${product.productName} does not have that available size.`);
+          if (!variant || variant.productId !== product.id || !variant.isActive || variant.size !== (item.size || "ONE_SIZE")) throw new CheckoutError(`${product.productName} does not have that available size.`);
         } else if (item.variantId || (item.size && product.sizes && !product.sizes.includes(item.size))) {
-          throw new Error(`${product.productName} does not offer size ${item.size || "selected"}.`);
+          throw new CheckoutError(`${product.productName} does not offer size ${item.size || "selected"}.`);
         }
         // A piece offered in several colours needs one of them; others never carry a colour.
         const offered = product.colours || [];
         const color = item.customizations?.color;
-        if (offered.length && (!color || !offered.includes(color))) throw new Error(`Choose a colour for ${product.productName} before checking out.`);
+        if (offered.length && (!color || !offered.includes(color))) throw new CheckoutError(`Choose a colour for ${product.productName} before checking out.`);
         const customizations = item.customizations ? { ...item.customizations, color: offered.length ? color : undefined } : undefined;
         const quantity = item.quantity;
         const unitPriceKobo = parseNairaToKobo(product.price);
-        if (unitPriceKobo <= BigInt(0)) throw new Error(`${product.productName} has an invalid price.`);
+        if (unitPriceKobo <= BigInt(0)) throw new CheckoutError(`${product.productName} has an invalid price.`);
         return {
           product,
           variant,
@@ -172,7 +176,7 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
           .set({ inventoryCount: sql`${productVariants.inventoryCount} - ${quantity}`, updatedAt: new Date() })
           .where(and(eq(productVariants.id, variantId), eq(productVariants.isActive, true), sql`${productVariants.inventoryCount} >= ${quantity}`))
           .returning({ id: productVariants.id });
-        if (reserved.length !== 1) throw new Error(`${variant?.size || "Selected size"} does not have enough stock.`);
+        if (reserved.length !== 1) throw new CheckoutError(`${variant?.size || "Selected size"} does not have enough stock.`);
       }
       for (const [productId, quantity] of [...legacyQuantities.entries()].sort(([left], [right]) => left.localeCompare(right))) {
         const product = productsById.get(productId);
@@ -180,13 +184,13 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
           .set({ inventoryCount: sql`coalesce(${products.inventoryCount}, 0) - ${quantity}`, updatedAt: new Date() })
           .where(and(eq(products.id, productId), eq(products.isActive, true), eq(products.inventoryMigrationStatus, "legacy"), sql`coalesce(${products.inventoryCount}, 0) >= ${quantity}`))
           .returning({ id: products.id });
-        if (reserved.length !== 1) throw new Error(`${product?.productName || "A product"} does not have enough stock.`);
+        if (reserved.length !== 1) throw new CheckoutError(`${product?.productName || "A product"} does not have enough stock.`);
       }
       const totalKobo = lineItems.reduce(
         (total, item) => total + item.totalPriceKobo,
         BigInt(0),
       );
-      if (totalKobo <= BigInt(0)) throw new Error("The order total must be greater than zero.");
+      if (totalKobo <= BigInt(0)) throw new CheckoutError("The order total must be greater than zero.");
       // "CHNW-CLILLA-0007": a word from the first piece, then the next number from the order counter.
       const [counter] = await tx
         .insert(documentCounters)
@@ -271,7 +275,7 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
         .set({ paymentAuthorizationUrl: payment.authorization_url, paymentCheckoutId: "checkoutId" in payment && typeof payment.checkoutId === "string" ? payment.checkoutId : null, updatedAt: new Date() })
         .where(and(eq(orders.id, result.id), eq(orders.paymentStatus, "pending"), eq(orders.reservationStatus, "active"), isNull(orders.paymentAuthorizationUrl)))
         .returning({ id: orders.id }));
-      if (savedAuthorization.length !== 1) throw new Error("This checkout reservation has expired. Please return to your bag and try again.");
+      if (savedAuthorization.length !== 1) throw new CheckoutError("This checkout reservation has expired. Please return to your bag and try again.");
       return { success: true, authorizationUrl: payment.authorization_url };
     } catch (error) {
       await transactionDb.transaction(async (tx) => releaseInventoryReservation(tx, result.id, "payment_initialization_failed"));
@@ -285,12 +289,8 @@ export async function createOrder(formData: FormData): Promise<CheckoutResult> {
         return { success: false, message: "Your payment is still being prepared. Please try again in a moment." };
       }
     }
-    return {
-      success: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : "We could not place your order.",
-    };
+    if (error instanceof CheckoutError) return { success: false, message: error.message };
+    console.error("Checkout failed", error);
+    return { success: false, message: "We could not open payment just now. Nothing was charged. Please try again in a moment." };
   }
 }

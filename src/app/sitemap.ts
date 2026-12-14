@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { getAllProducts } from "@/lib/store-queries";
 import { getSiteUrl } from "@/lib/site-url";
 
-// Rebuilt at most once an hour, so crawlers never add database load.
-export const revalidate = 3600;
+// Built on each visit from the same cached product list the shop uses (refreshed every 30 seconds),
+// so it never lists pieces that have been removed. A saved copy from an earlier build listed eight dead pages.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();

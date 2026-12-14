@@ -38,7 +38,8 @@ export function StaffManagement({ members, invitations, emailReady }: { members:
     startTransition(async () => {
       try {
         const result = await addStaffDirectly({ name, email, password });
-        setAdded({ email: email.trim().toLowerCase(), password: result.created ? password : null });
+        if (!result.ok) throw new Error(result.error);
+        setAdded({ email: email.trim().toLowerCase(), password: result.value.created ? password : null });
         notify.done("Staff member added", `${email.trim().toLowerCase()} can now open the admin.`);
         setName("");
         setEmail("");
@@ -54,7 +55,8 @@ export function StaffManagement({ members, invitations, emailReady }: { members:
     event.preventDefault();
     startTransition(async () => {
       try {
-        await inviteStaff(inviteEmail);
+        const result = await inviteStaff(inviteEmail);
+        if (!result.ok) throw new Error(result.error);
         setInviteEmail("");
         setInviteMessage("");
         notify.done("Invitation sent", inviteEmail);
@@ -150,7 +152,8 @@ export function StaffManagement({ members, invitations, emailReady }: { members:
                       setTeamError("");
                       startTransition(async () => {
                         try {
-                          await removeStaff(member.id);
+                          const result = await removeStaff(member.id);
+                          if (!result.ok) throw new Error(result.error);
                           notify.done("Staff access removed", member.email);
                         } catch (error) {
                           setTeamError(error instanceof Error ? error.message : "Could not remove them.");

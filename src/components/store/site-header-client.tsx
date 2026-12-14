@@ -18,14 +18,10 @@ const primary = [
   { href: "/#workroom", label: "The Workroom" },
 ];
 
-const menu = [
+/** The side menu: every category that has pieces right now, so it never lists an empty one. */
+const menuFor = (categories: NavCategory[]) => [
   { href: "/shop", label: "All pieces" },
-  { href: "/shop?category=bags", label: "Bags" },
-  { href: "/shop?category=skirts", label: "Skirts" },
-  { href: "/shop?category=dresses", label: "Dresses" },
-  { href: "/shop?category=sets", label: "Sets" },
-  { href: "/shop?category=tops", label: "Tops" },
-  { href: "/shop?category=pants", label: "Pants" },
+  ...categories.map((c) => ({ href: `/shop?category=${c.slug}`, label: c.name })),
   { href: "/#workroom", label: "The Workroom" },
 ];
 
@@ -240,7 +236,7 @@ export default function SiteHeaderClient({ overlay = false, categories = [], sea
           </button>
         </div>
         <nav aria-label="Mobile" className="flex flex-1 flex-col justify-center gap-1 px-5">
-          {menu.map((item, i) => (
+          {menuFor(categories).map((item, i) => (
             <Link
               key={item.label}
               href={item.href}

@@ -25,7 +25,10 @@ export function proxy(request: NextRequest) {
 
   const isOldVercelAddress = process.env.VERCEL_ENV === "production" && hostname.endsWith(".vercel.app") && publishedHost && !publishedHost.endsWith(".vercel.app");
   // API routes (payment webhooks) keep answering on the old address too.
-  if (isOldVercelAddress && !request.nextUrl.pathname.startsWith("/api/")) {
+  // Saves from a page left open on the old address (POSTs, e.g. admin edits) are not redirected:
+  // a redirected POST fails silently. Page visits still move to the real domain.
+  const isPageVisit = request.method === "GET" || request.method === "HEAD";
+  if (isOldVercelAddress && isPageVisit && !request.nextUrl.pathname.startsWith("/api/")) {
     const url = request.nextUrl.clone();
     url.protocol = "https:";
     url.hostname = publishedHost;

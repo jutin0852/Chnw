@@ -111,12 +111,15 @@ async function finalizeOrderPayment(reference: string, fetchPayment: () => Promi
       if (!lockedOrder) throw new Error("Order not found.");
       if (lockedOrder.paymentStatus === "paid") return { state: "paid", orderNumber: lockedOrder.orderNumber } as const;
       if (lockedOrder.paymentStatus === "refund_required") return { state: "review", orderNumber: lockedOrder.orderNumber } as const;
-      if (!isReservationActive(lockedOrder.reservationStatus, lockedOrder.reservationExpiresAt)) {
+      // Made-to-order pieces hold no stock, so a payment that lands after the hold ran out (a slow
+      // bank transfer) is still a good sale. Only orders that held limited stock need a review.
+      const heldStock = lockedOrder.items.some((item) => item.stockReserved);
+      if (heldStock && !isReservationActive(lockedOrder.reservationStatus, lockedOrder.reservationExpiresAt)) {
         if (lockedOrder.reservationStatus === "active") await releaseInventoryReservation(tx, lockedOrder.id, "expired");
         await tx.update(orders).set({ paymentStatus: "refund_required", updatedAt: new Date() }).where(and(eq(orders.id, lockedOrder.id), ne(orders.paymentStatus, "paid")));
         return { state: "review", orderNumber: lockedOrder.orderNumber } as const;
       }
-      await tx.update(orders).set({ paymentStatus: "paid", reservationStatus: "converted", updatedAt: new Date() }).where(and(eq(orders.id, lockedOrder.id), eq(orders.paymentStatus, "pending"), eq(orders.reservationStatus, "active")));
+      await tx.update(orders).set({ paymentStatus: "paid", reservationStatus: "converted", updatedAt: new Date() }).where(and(eq(orders.id, lockedOrder.id), ne(orders.paymentStatus, "paid")));
       return {
         state: "paid",
         orderNumber: lockedOrder.orderNumber,
